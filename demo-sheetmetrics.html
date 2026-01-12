@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SheetMetrics - Demo Interactivo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { 
+      margin: 0; 
+      padding: 0; 
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    .chart-box { 
+      position: relative; 
+      width: 100%;
+      height: 250px;
+    }
+    .fade-in {
+      animation: fadeIn 0.6s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100">
+  
+  <div id="app" class="min-h-screen p-4 md:p-8">
+    
+    <!-- STEP 1: Connect Sheet -->
+    <div id="step1" class="max-w-3xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-2xl p-8 fade-in">
+        <div class="text-center">
+          <h1 class="text-4xl font-bold text-indigo-600 mb-3">📊 SheetMetrics</h1>
+          <p class="text-xl text-gray-600 mb-8">Tu Google Sheets a Dashboard en 30 segundos</p>
+          
+          <div class="bg-indigo-50 border-2 border-indigo-200 rounded-xl p-6 mb-8 max-w-md mx-auto">
+            <div class="text-6xl mb-3">📄</div>
+            <p class="text-lg font-semibold text-gray-800">Google Sheet Detectado</p>
+            <p class="text-sm text-gray-500 mt-1">Datos Operacionales - Demo</p>
+          </div>
+          
+          <button onclick="goToStep(2)" 
+                  class="bg-indigo-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-indigo-700 shadow-lg transition transform hover:scale-105">
+            Conectar y Continuar →
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- STEP 2: Select KPIs -->
+    <div id="step2" class="max-w-3xl mx-auto hidden">
+      <div class="bg-white rounded-2xl shadow-2xl p-8 fade-in">
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">Selecciona tus KPIs</h2>
+        <p class="text-gray-600 mb-6">Elige las métricas que quieres visualizar</p>
+        
+        <div class="space-y-3 mb-8">
+          <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-indigo-400 transition">
+            <input type="checkbox" checked class="w-5 h-5 text-indigo-600 rounded">
+            <div class="ml-4">
+              <p class="font-semibold text-gray-800">OEE (Overall Equipment Effectiveness)</p>
+              <p class="text-sm text-gray-500">Eficiencia operacional general</p>
+            </div>
+          </label>
+          
+          <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-indigo-400 transition">
+            <input type="checkbox" checked class="w-5 h-5 text-indigo-600 rounded">
+            <div class="ml-4">
+              <p class="font-semibold text-gray-800">Productividad</p>
+              <p class="text-sm text-gray-500">Unidades procesadas por período</p>
+            </div>
+          </label>
+          
+          <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-indigo-400 transition">
+            <input type="checkbox" checked class="w-5 h-5 text-indigo-600 rounded">
+            <div class="ml-4">
+              <p class="font-semibold text-gray-800">Cumplimiento</p>
+              <p class="text-sm text-gray-500">Porcentaje de entregas a tiempo</p>
+            </div>
+          </label>
+          
+          <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-indigo-400 transition">
+            <input type="checkbox" checked class="w-5 h-5 text-indigo-600 rounded">
+            <div class="ml-4">
+              <p class="font-semibold text-gray-800">Mermas / Shrinkage</p>
+              <p class="text-sm text-gray-500">Porcentaje de pérdidas operacionales</p>
+            </div>
+          </label>
+        </div>
+        
+        <div class="flex justify-between items-center">
+          <button onclick="goToStep(1)" class="text-gray-600 hover:text-gray-800 font-medium">
+            ← Volver
+          </button>
+          <button onclick="goToStep(3)" 
+                  class="bg-orange-500 text-white px-8 py-3 rounded-xl font-semibold hover:bg-orange-600 shadow-lg transition">
+            Generar Dashboard ✨
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- STEP 3: Loading -->
+    <div id="step3" class="max-w-3xl mx-auto hidden">
+      <div class="bg-white rounded-2xl shadow-2xl p-12 fade-in">
+        <div class="text-center">
+          <div class="inline-block mb-4">
+            <svg class="animate-spin h-16 w-16 text-indigo-600" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-800 mb-2">Generando tu dashboard...</h3>
+          <p class="text-gray-600">Procesando datos y creando visualizaciones</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- STEP 4: Dashboard -->
+    <div id="step4" class="max-w-7xl mx-auto hidden">
+      <div class="bg-white rounded-2xl shadow-2xl p-6 md:p-8 fade-in">
+        
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-6 gap-4">
+          <div>
+            <h2 class="text-3xl font-bold text-gray-800">Dashboard Operacional</h2>
+            <p class="text-gray-500 text-sm mt-1">Datos Demo • Actualizado hace 1 minuto</p>
+          </div>
+          <div class="flex gap-2">
+            <button class="bg-gray-100 px-4 py-2 rounded-lg hover:bg-gray-200 text-sm font-medium transition">
+              📥 Exportar
+            </button>
+            <button class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 text-sm font-medium transition">
+              🔗 Compartir
+            </button>
+          </div>
+        </div>
+        
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-5 text-white">
+            <p class="text-xs opacity-90 mb-1">OEE Promedio</p>
+            <p class="text-4xl font-bold mb-1">84.2%</p>
+            <p class="text-xs opacity-80">↗️ +2.3% vs mes anterior</p>
+          </div>
+          
+          <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-5 text-white">
+            <p class="text-xs opacity-90 mb-1">Productividad</p>
+            <p class="text-4xl font-bold mb-1">152</p>
+            <p class="text-xs opacity-80">Unidades/día promedio</p>
+          </div>
+          
+          <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-5 text-white">
+            <p class="text-xs opacity-90 mb-1">Cumplimiento</p>
+            <p class="text-4xl font-bold mb-1">93.5%</p>
+            <p class="text-xs opacity-80">↗️ +1.2% vs semana anterior</p>
+          </div>
+          
+          <div class="bg-gradient-to-br from-red-500 to-red-600 rounded-xl p-5 text-white">
+            <p class="text-xs opacity-90 mb-1">Mermas</p>
+            <p class="text-4xl font-bold mb-1">2.4%</p>
+            <p class="text-xs opacity-80">↘️ -0.5% mejora continua</p>
+          </div>
+        </div>
+        
+        <!-- Charts -->
+        <div class="grid md:grid-cols-2 gap-6 mb-6">
+          <div class="bg-gray-50 rounded-xl p-5">
+            <h3 class="text-lg font-bold text-gray-800 mb-4">Tendencia OEE (30 días)</h3>
+            <div class="chart-box">
+              <canvas id="chartOEE"></canvas>
+            </div>
+          </div>
+          
+          <div class="bg-gray-50 rounded-xl p-5">
+            <h3 class="text-lg font-bold text-gray-800 mb-4">Productividad por Centro</h3>
+            <div class="chart-box">
+              <canvas id="chartProd"></canvas>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Data Table -->
+        <div class="bg-gray-50 rounded-xl p-5">
+          <h3 class="text-lg font-bold text-gray-800 mb-4">Últimos 7 días - Resumen</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="bg-gray-200">
+                <tr>
+                  <th class="px-4 py-2 text-left font-semibold">Fecha</th>
+                  <th class="px-4 py-2 text-left font-semibold">Centro</th>
+                  <th class="px-4 py-2 text-right font-semibold">OEE</th>
+                  <th class="px-4 py-2 text-right font-semibold">Productividad</th>
+                  <th class="px-4 py-2 text-right font-semibold">Cumplimiento</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200">
+                <tr class="hover:bg-gray-100">
+                  <td class="px-4 py-2">10/01/2025</td>
+                  <td class="px-4 py-2">Norte</td>
+                  <td class="px-4 py-2 text-right font-medium">87%</td>
+                  <td class="px-4 py-2 text-right">158</td>
+                  <td class="px-4 py-2 text-right">95%</td>
+                </tr>
+                <tr class="hover:bg-gray-100">
+                  <td class="px-4 py-2">10/01/2025</td>
+                  <td class="px-4 py-2">Sur</td>
+                  <td class="px-4 py-2 text-right font-medium">82%</td>
+                  <td class="px-4 py-2 text-right">142</td>
+                  <td class="px-4 py-2 text-right">92%</td>
+                </tr>
+                <tr class="hover:bg-gray-100">
+                  <td class="px-4 py-2">10/01/2025</td>
+                  <td class="px-4 py-2">Oriente</td>
+                  <td class="px-4 py-2 text-right font-medium">91%</td>
+                  <td class="px-4 py-2 text-right">165</td>
+                  <td class="px-4 py-2 text-right">97%</td>
+                </tr>
+                <tr class="hover:bg-gray-100">
+                  <td class="px-4 py-2">10/01/2025</td>
+                  <td class="px-4 py-2">Poniente</td>
+                  <td class="px-4 py-2 text-right font-medium">79%</td>
+                  <td class="px-4 py-2 text-right">145</td>
+                  <td class="px-4 py-2 text-right">89%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Reiniciar -->
+      <div class="text-center mt-6">
+        <button onclick="goToStep(1)" class="text-indigo-600 hover:text-indigo-800 font-semibold hover:underline">
+          ← Reiniciar Demo
+        </button>
+      </div>
+    </div>
+    
+  </div>
+
+  <script>
+    let chart1, chart2;
+    
+    function goToStep(step) {
+      // Ocultar todos
+      for(let i = 1; i <= 4; i++) {
+        document.getElementById('step' + i).classList.add('hidden');
+      }
+      
+      // Mostrar step solicitado
+      document.getElementById('step' + step).classList.remove('hidden');
+      
+      // Si es step 3 (loading), auto-avanzar a step 4
+      if(step === 3) {
+        setTimeout(() => {
+          goToStep(4);
+          setTimeout(initCharts, 100);
+        }, 2000);
+      }
+      
+      // Scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    function initCharts() {
+      // Destruir charts anteriores si existen
+      if(chart1) chart1.destroy();
+      if(chart2) chart2.destroy();
+      
+      // Chart 1: OEE Trend
+      const ctx1 = document.getElementById('chartOEE');
+      if(ctx1) {
+        chart1 = new Chart(ctx1, {
+          type: 'line',
+          data: {
+            labels: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4'],
+            datasets: [{
+              label: 'OEE %',
+              data: [82, 81, 85, 87],
+              borderColor: 'rgb(59, 130, 246)',
+              backgroundColor: 'rgba(59, 130, 246, 0.1)',
+              tension: 0.4,
+              fill: true,
+              pointRadius: 4,
+              pointBackgroundColor: 'rgb(59, 130, 246)'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false }
+            },
+            scales: {
+              y: {
+                beginAtZero: false,
+                min: 75,
+                max: 95,
+                ticks: {
+                  callback: function(value) {
+                    return value + '%';
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+      
+      // Chart 2: Productividad
+      const ctx2 = document.getElementById('chartProd');
+      if(ctx2) {
+        chart2 = new Chart(ctx2, {
+          type: 'bar',
+          data: {
+            labels: ['Norte', 'Sur', 'Oriente', 'Poniente'],
+            datasets: [{
+              label: 'Productividad',
+              data: [158, 142, 165, 145],
+              backgroundColor: [
+                'rgba(59, 130, 246, 0.8)',
+                'rgba(16, 185, 129, 0.8)',
+                'rgba(168, 85, 247, 0.8)',
+                'rgba(245, 158, 11, 0.8)'
+              ],
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false }
+            },
+            scales: {
+              y: {
+                beginAtZero: true
+              }
+            }
+          }
+        });
+      }
+    }
+  </script>
+</body>
+</html>
